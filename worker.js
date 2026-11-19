@@ -878,8 +878,9 @@ async function createSaveRequest(request, env) {
 // ============================================================
 
 
+
 async function getSaveRequests(request, env) {
-  // 1. Check admin password first
+  // 1. Verify admin key first
   const auth = checkAdminKey(request, env);
 
   if (!auth.ok) {
@@ -895,7 +896,7 @@ async function getSaveRequests(request, env) {
   }
 
   try {
-    // 3. Calculate exactly 24 hours ago
+    // 3. Calculate 24 hours ago
     const twentyFourHoursAgo =
       new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
@@ -934,11 +935,6 @@ async function getSaveRequests(request, env) {
     }, 500);
   }
 }
-
-    );
-  }
-}
-
 
 // ============================================================
 // APPROVE / REJECT SAVE REQUEST
