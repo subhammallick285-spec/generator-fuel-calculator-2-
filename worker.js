@@ -877,54 +877,46 @@ async function createSaveRequest(request, env) {
 // ADMIN ONLY
 // ============================================================
 
-async function getSaveRequests(request, env) {
-      const result = await env.DB.prepare(`
-        SELECT
-          id, site_id, site_name, date_of_filling, model, current_hmr, current_kwh, current_balance, requested_at, status
-        FROM save_requests
-        WHERE status = 'pending' AND requested_at >= ? 
-        ORDER BY requested_at DESC
-      `)
-      .bind(twentyFourHoursAgo)
-      .all();
 
+async function getSaveRequests(request, env) {
+  // 1. Check admin password first
   const auth = checkAdminKey(request, env);
 
   if (!auth.ok) {
     return auth.response;
   }
 
+  // 2. Check database
   if (!env.DB) {
-    return json(
-      {
-        success: false,
-        error: "D1 database is not configured."
-      },
-      500
-    );
+    return json({
+      success: false,
+      error: "D1 database is not configured."
+    }, 500);
   }
 
   try {
-    // 1. Calculate exactly 24 hours ago
-    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    // 3. Calculate exactly 24 hours ago
+    const twentyFourHoursAgo =
+      new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-    // 2. Fetch only requests newer than 24 hours
+    // 4. Fetch pending requests
     const result = await env.DB.prepare(`
-        SELECT
-          id,
-          site_id,
-          site_name,
-          model,
-          current_hmr,
-          current_kwh,
-          current_balance,
-          requested_at,
-          status
-        FROM save_requests
-        WHERE status = 'pending'
-          AND requested_at >= ? 
-        ORDER BY requested_at DESC
-      `)
+      SELECT
+        id,
+        site_id,
+        site_name,
+        date_of_filling,
+        model,
+        current_hmr,
+        current_kwh,
+        current_balance,
+        requested_at,
+        status
+      FROM save_requests
+      WHERE status = 'pending'
+        AND requested_at >= ?
+      ORDER BY requested_at DESC
+    `)
       .bind(twentyFourHoursAgo)
       .all();
 
@@ -935,12 +927,14 @@ async function getSaveRequests(request, env) {
 
   } catch (error) {
     console.error("getSaveRequests error:", error);
-    return json(
-      {
-        success: false,
-        error: error?.message || "Unable to load save requests."
-      },
-      500
+
+    return json({
+      success: false,
+      error: error?.message || "Unable to load save requests."
+    }, 500);
+  }
+}
+
     );
   }
 }
