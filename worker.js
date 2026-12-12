@@ -813,34 +813,61 @@ async function saveCalculatorSite(request, env) {
 // IT DOES NOT UPDATE sites.
 // ============================================================
 
+
 async function createSaveRequest(request, env) {
   try {
     if (!env.DB) {
-      return json({ success: false, error: "D1 database is not configured." }, 500);
+      return json({
+        success: false,
+        error: "D1 database is not configured."
+      }, 500);
     }
 
     const body = await request.json();
+
     const siteId = normalizeSiteId(body.site_id);
-    const dateOfFilling = String(body.date_of_filling || "").trim(); // <--- NEW
+    const dateOfFilling = String(body.date_of_filling || "").trim();
     const model = String(body.model || "").trim();
-    
-    // ... validation for siteId and model ...
+
+    // Read and validate the missing variables
+    const currentHmr = number(body.current_hmr, "Current HMR");
+    const currentKwh = number(body.current_kwh, "Current kWh");
+    const currentBalance = number(body.current_balance, "Current balance");
+
+    if (!siteId) {
+      return json({
+        success: false,
+        error: "Site ID is required."
+      }, 400);
+    }
+
+    if (!CHARTS[model]) {
+      return json({
+        success: false,
+        error: "Invalid generator model."
+      }, 400);
+    }
 
     if (!dateOfFilling) {
-      return json({ success: false, error: "Date of filling is required." }, 400);
+      return json({
+        success: false,
+        error: "Date of filling is required."
+      }, 400);
     }
 
     const now = new Date().toISOString();
 
     await env.DB.prepare(`
       INSERT INTO save_requests
-      (site_id, site_name, date_of_filling, model, current_hmr, current_kwh, current_balance, requested_at, status)
+      (site_id, site_name, date_of_filling, model,
+       current_hmr, current_kwh, current_balance,
+       requested_at, status)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `)
     .bind(
       siteId,
       siteId,
-      dateOfFilling, // <--- NEW
+      dateOfFilling,
       model,
       currentHmr,
       currentKwh,
@@ -850,26 +877,21 @@ async function createSaveRequest(request, env) {
     )
     .run();
 
-    return json({ success: true, message: "Save request sent to admin for approval." });
+    return json({
+      success: true,
+      message: "Save request sent to admin for approval."
+    });
+
   } catch (error) {
-    console.error(
-      "createSaveRequest error:",
-      error
-    );
+    console.error("createSaveRequest error:", error);
 
-    return json(
-      {
-        success: false,
-        error:
-          error?.message ||
-          "Unable to create save request."
-      },
-      500
-    );
-
+    return json({
+      success: false,
+      error: error?.message || "Unable to create save request."
+    }, 500);
   }
-
 }
+
 
 
 // ============================================================
