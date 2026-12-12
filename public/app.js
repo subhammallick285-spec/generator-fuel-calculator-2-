@@ -502,8 +502,13 @@ $("saveForFuture").addEventListener("click", async () => {
     );
 
     const data = await response.json();
-    $("saveMessage").textContent = data.message || "Save request sent.";
-    $("saveMessage").style.color = "#2e7d32";
+
+if (!response.ok || !data.success) {
+  throw new Error(data.error || `Server error (${response.status})`);
+}
+
+$("saveMessage").textContent = data.message || "Save request sent.";
+$("saveMessage").style.color = "#2e7d32";
 
   } catch (error) {
     console.error(error);
