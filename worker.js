@@ -965,23 +965,7 @@ async function getSaveRequests(request, env) {
 
 async function reviewSaveRequest(request, env) {
       // Inside reviewSaveRequest -> APPROVE section
-    const dateOfFilling = String(requestResult.date_of_filling || "").trim();
-
-    // (Remove the old "existingSite" date lookup. Just use the requested date)
     
-    const statements = [];
-    if (existingSite) {
-      statements.push(
-        env.DB.prepare(`
-          UPDATE sites
-          SET date_of_filling = ?, model = ?, current_hmr = ?, current_kwh = ?, current_balance = ?, last_updated = ?, data_source = ?
-          WHERE site_id = ?
-        `).bind(dateOfFilling, model, currentHmr, currentKwh, currentBalance, now, "calculator-approved", siteId)
-      );
-    } else {
-       // ... Insert site query (make sure dateOfFilling is used) ...
-    }
-    // ... rest of the function ...
 
   const auth =
     checkAdminKey(request, env);
