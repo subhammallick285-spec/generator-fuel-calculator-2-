@@ -491,36 +491,42 @@ $("saveForFuture").addEventListener("click", async () => {
   $("saveMessage").textContent = "Sending save request to Admin...";
   $("saveMessage").style.color = "";
 
-  try {
-    const response = await fetch("/api/save-request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-          site_id: siteId,
-          date_of_filling: dateOfFilling,
-          model: model,
-          current_hmr: currentHmr,
-          current_kwh: currentKwh,
-          current_balance: E2
-        })
-      }
-    );
+ 
+try {
+  const payload = {
+    site_id: siteId,
+    date_of_filling: dateOfFilling,
+    model: model,
+    current_hmr: currentHmr,
+    current_kwh: currentKwh,
+    current_balance: E2
+  };
 
-    const data = await response.json();
+  console.log("SAVE REQUEST PAYLOAD:", payload);
 
-if (!response.ok || !data.success) {
-  throw new Error(data.error || `Server error (${response.status})`);
-}
+  const response = await fetch("/api/save-request", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
 
-$("saveMessage").textContent = data.message || "Save request sent.";
-$("saveMessage").style.color = "#2e7d32";
+  const data = await response.json();
 
-  } catch (error) {
-    console.error(error);
-    $("saveMessage").textContent = error?.message || "Unable to send save request.";
-    $("saveMessage").style.color = "#d32f2f";
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || `Server error (${response.status})`);
   }
-});
+
+  $("saveMessage").textContent = data.message || "Save request sent.";
+  $("saveMessage").style.color = "#2e7d32";
+
+} catch (error) {
+  console.error(error);
+  $("saveMessage").textContent = error?.message || "Unable to send save request.";
+  $("saveMessage").style.color = "#d32f2f";
+}
 
 
 // ============================================================
