@@ -468,12 +468,14 @@ $("clear").addEventListener("click", () => {
 // SAVE DETAILS FOR FUTURE
 // ============================================================
 
+
 $("saveForFuture").addEventListener("click", async () => {
   const siteId = siteIdInput.value.trim();
-  const dateOfFilling = $("dateOfFilling").value; 
-  
+  const dateOfFilling = $("dateOfFilling").value;
+
   if (!dateOfFilling) {
-    $("saveMessage").textContent = "Error: Please select a Date of Filling before saving.";
+    $("saveMessage").textContent =
+      "Error: Please select a Date of Filling before saving.";
     $("saveMessage").style.color = "#d32f2f";
     return;
   }
@@ -483,44 +485,80 @@ $("saveForFuture").addEventListener("click", async () => {
   const currentKwh = Number($("b").value);
   const E2 = window.lastCalculatedE2;
 
-  if (E2 === null || !Number.isFinite(E2)) {
-    $("saveMessage").textContent = "Please click Calculate first.";
+  if (!siteId) {
+    $("saveMessage").textContent = "Error: Site ID is missing.";
+    $("saveMessage").style.color = "#d32f2f";
+    return;
+  }
+
+  if (!model) {
+    $("saveMessage").textContent =
+      "Error: Please select a generator model.";
+    $("saveMessage").style.color = "#d32f2f";
+    return;
+  }
+
+  if (
+    !Number.isFinite(currentHmr) ||
+    !Number.isFinite(currentKwh) ||
+    E2 === null ||
+    !Number.isFinite(E2)
+  ) {
+    $("saveMessage").textContent =
+      "Please enter valid readings and click Calculate first.";
+    $("saveMessage").style.color = "#d32f2f";
     return;
   }
 
   $("saveMessage").textContent = "Sending save request to Admin...";
   $("saveMessage").style.color = "";
 
- 
-try {
-const response = await fetch("/api/save-request", {
-method: "POST",
-headers: { "Content-Type": "application/json", "Accept": "application/json" },
-body: JSON.stringify({
-site_id: siteId,
-date_of_filling: dateOfFilling,
-model: model,
-current_hmr: currentHmr,
-current_kwh: currentKwh,
-current_balance: E2
-})
-}
-);
+  const payload = {
+    site_id: siteId,
+    date_of_filling: dateOfFilling,
+    model: model,
+    current_hmr: currentHmr,
+    current_kwh: currentKwh,
+    current_balance: E2
+  };
 
-const data = await response.json();
+  console.log("SAVE REQUEST PAYLOAD:", payload);
 
-if (!response.ok || !data.success) {
-throw new Error(data.error || `Server error (${response.status})`);
-}
+  try {
+    const response = await fetch("/api/save-request", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
 
-$("saveMessage").textContent = data.message || "Save request sent.";
-$("saveMessage").style.color = "#2e7d32";
+    const data = await response.json();
 
-} catch (error) {
-console.error(error);
-$("saveMessage").textContent = error?.message || "Unable to send save request.";
-$("saveMessage").style.color = "#d32f2f";
-}
+    console.log("SAVE REQUEST RESPONSE:", data);
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.error || `Server error (${response.status})`
+      );
+    }
+
+    $("saveMessage").textContent =
+      data.message || "Save request sent.";
+
+    $("saveMessage").style.color = "#2e7d32";
+
+  } catch (error) {
+    console.error("Save request error:", error);
+
+    $("saveMessage").textContent =
+      error?.message || "Unable to send save request.";
+
+    $("saveMessage").style.color = "#d32f2f";
+  }
+});
+
 
 
 // ============================================================
