@@ -1036,24 +1036,25 @@ async function reviewSaveRequest(request, env) {
     }
 
 
-    const requestResult =
-  await env.DB.prepare(`
-    SELECT
-      id,
-      site_id,
-      site_name,
-      date_of_filling
-      model,
-      current_hmr,
-      current_kwh,
-      current_balance,
-      status
-    FROM save_requests
-    WHERE id = ?
-    LIMIT 1
-  `)
-  .bind(id)
-  .first();
+   
+const requestResult = await env.DB.prepare(`
+  SELECT
+    id,
+    site_id,
+    site_name,
+    date_of_filling,
+    model,
+    current_hmr,
+    current_kwh,
+    current_balance,
+    status
+  FROM save_requests
+  WHERE id = ?
+  LIMIT 1
+`)
+.bind(id)
+.first();
+
 
 
     if (!requestResult) {
