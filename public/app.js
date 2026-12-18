@@ -197,6 +197,7 @@ async function findSite() {
 // ============================================================
 
 function displaySite(site) {
+  console.log("DEBUG complete site object:", site);
   siteInfoCard.dataset.model = site.model || "";
 
   const modelName = MODEL_NAMES[site.model] || site.model || "Unknown";
