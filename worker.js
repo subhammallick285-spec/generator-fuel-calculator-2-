@@ -964,7 +964,7 @@ async function getSaveRequests(request, env) {
 // ============================================================
 
 async function reviewSaveRequest(request, env) {
-      // Inside reviewSaveRequest -> APPROVE section
+     
     
 
   const auth =
@@ -1042,6 +1042,7 @@ async function reviewSaveRequest(request, env) {
       id,
       site_id,
       site_name,
+      date_of_filling
       model,
       current_hmr,
       current_kwh,
