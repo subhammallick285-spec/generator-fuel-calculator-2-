@@ -1171,23 +1171,25 @@ async function reviewSaveRequest(request, env) {
 
 
     if (
-      !siteId ||
-      !CHARTS[model] ||
-      !Number.isFinite(currentHmr) ||
-      !Number.isFinite(currentKwh) ||
-      !Number.isFinite(currentBalance)
-    ) {
-
-      return json(
-        {
-          success: false,
-          error:
-            "Save request contains invalid data."
-        },
-        400
-      );
-
+  !siteId ||
+  !CHARTS[model] ||
+  !Number.isFinite(currentHmr) ||
+  !Number.isFinite(currentKwh) ||
+  !Number.isFinite(currentBalance)
+) {
+  return json({
+    success: false,
+    error: "Save request contains invalid data.",
+    debug: {
+      site_id: requestResult.site_id,
+      model: requestResult.model,
+      valid_model: !!CHARTS[model],
+      current_hmr: requestResult.current_hmr,
+      current_kwh: requestResult.current_kwh,
+      current_balance: requestResult.current_balance
     }
+  }, 400);
+}
 
 
     const now =
