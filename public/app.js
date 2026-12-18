@@ -290,15 +290,17 @@ function prepareManualCalculator(isIncognito = false) {
 // GET CURRENT MODEL
 // ============================================================
 
+
 function getCurrentModel() {
   const siteModel = siteInfoCard.dataset.model;
-  console.log("DEBUG siteInfoCard dataset.model:", siteInfoCard.dataset.model);
-console.log("DEBUG manualModel value:", $("manualModel").value);
-console.log("DEBUG final model:", model);
-console.log("DEBUG dateOfFilling:", dateOfFilling);
-  if (siteModel) {
-    return siteModel;
-  }
+  const manualModel = $("manualModel").value;
+
+  console.log("DEBUG siteModel:", siteModel);
+  console.log("DEBUG manualModel:", manualModel);
+
+  return siteModel || manualModel;
+}
+
   return $("manualModel").value;
 }
 
