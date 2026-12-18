@@ -292,6 +292,10 @@ function prepareManualCalculator(isIncognito = false) {
 
 function getCurrentModel() {
   const siteModel = siteInfoCard.dataset.model;
+  console.log("DEBUG siteInfoCard dataset.model:", siteInfoCard.dataset.model);
+console.log("DEBUG manualModel value:", $("manualModel").value);
+console.log("DEBUG final model:", model);
+console.log("DEBUG dateOfFilling:", dateOfFilling);
   if (siteModel) {
     return siteModel;
   }
