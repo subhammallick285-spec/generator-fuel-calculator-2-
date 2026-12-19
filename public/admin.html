@@ -14,7 +14,7 @@
     content="#050816"
   >
 
-  <title>Generator Fuel Calculator — Admin</title>
+  <title>Generator Fuel Calculator — admin</title>
 
 
   <style>
@@ -68,23 +68,23 @@
 
 
     /* =====================================================
-       ADMIN LOCK
+       admin LOCK
     ===================================================== */
 
-    body.admin-locked {
+    body.-locked {
       overflow: hidden;
     }
 
-    body.admin-locked > *:not(#adminGate) {
+    body.-locked > *:not(#Gate) {
       visibility: hidden;
     }
 
 
     /* =====================================================
-       ADMIN GATE
+        GATE
     ===================================================== */
 
-    #adminGate {
+    #Gate {
       position: fixed;
       inset: 0;
       z-index: 99999;
@@ -116,14 +116,14 @@
         visibility .65s ease;
     }
 
-    #adminGate.unlocking {
+    #Gate.unlocking {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
 
 
-    .admin-gate-box {
+    .-gate-box {
       width: 100%;
       max-width: 390px;
 
@@ -169,7 +169,7 @@
     }
 
 
-    .admin-lock {
+    .-lock {
       width: 76px;
       height: 76px;
 
@@ -197,7 +197,7 @@
         box-shadow .45s ease;
     }
 
-    .admin-lock.unlocked {
+    .-lock.unlocked {
       transform: scale(1.12);
 
       box-shadow:
@@ -205,7 +205,7 @@
     }
 
 
-    .admin-gate-title {
+    .-gate-title {
       margin: 0;
 
       font-size: 27px;
@@ -213,7 +213,7 @@
       letter-spacing: -.5px;
     }
 
-    .admin-gate-subtitle {
+    .-gate-subtitle {
       margin: 8px 0 23px;
 
       color: #91a0c0;
@@ -221,7 +221,7 @@
     }
 
 
-    #adminGateKey {
+    #GateKey {
       width: 100%;
 
       padding: 15px 16px;
@@ -241,7 +241,7 @@
         box-shadow .2s ease;
     }
 
-    #adminGateKey:focus {
+    #GateKey:focus {
       border-color: rgba(0,217,255,.55);
 
       box-shadow:
@@ -249,7 +249,7 @@
     }
 
 
-    #adminGateButton {
+    #GateButton {
       width: 100%;
 
       margin-top: 13px;
@@ -281,17 +281,17 @@
         opacity .2s ease;
     }
 
-    #adminGateButton:active {
+    #GateButton:active {
       transform: scale(.98);
     }
 
-    #adminGateButton:disabled {
+    #GateButton:disabled {
       opacity: .65;
       cursor: wait;
     }
 
 
-    #adminGateMessage {
+    #GateMessage {
       min-height: 20px;
       margin-top: 13px;
 
@@ -299,11 +299,11 @@
       font-weight: 600;
     }
 
-    #adminGateMessage.error {
+    #GateMessage.error {
       color: #ff7182;
     }
 
-    #adminGateMessage.success {
+    #GateMessage.success {
       color: #55e6ad;
     }
 
@@ -329,7 +329,7 @@
        HEADER
     ===================================================== */
 
-    .admin-header {
+    .-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1251,33 +1251,33 @@
 </head>
 
 
-<body class="admin-locked">
+<body class="-locked">
 
 
   <!-- =====================================================
-       ADMIN KEY GATE
+        KEY GATE
   ===================================================== -->
 
-  <div id="adminGate">
+  <div id="Gate">
 
-    <div class="admin-gate-box">
+    <div class="-gate-box">
 
-      <div id="adminLock" class="admin-lock">
+      <div id="Lock" class="-lock">
         🔒
       </div>
 
-      <h2 class="admin-gate-title">
-        Admin Access
+      <h2 class="-gate-title">
+         Access
       </h2>
 
-      <p class="admin-gate-subtitle">
-        Enter your admin key to continue
+      <p class="-gate-subtitle">
+        Enter your  key to continue
       </p>
 
       <input
         type="password"
-        id="adminGateKey"
-        placeholder="Admin Key"
+        id="GateKey"
+        placeholder=" Key"
         autocomplete="off"
         autocapitalize="none"
         spellcheck="false"
@@ -1285,12 +1285,12 @@
 
       <button
         type="button"
-        id="adminGateButton"
+        id="GateButton"
       >
-        🔓 UNLOCK ADMIN
+        🔓 UNLOCK 
       </button>
 
-      <div id="adminGateMessage"></div>
+      <div id="GateMessage"></div>
 
     </div>
 
@@ -1299,7 +1299,7 @@
 
 
   <!-- =====================================================
-       MAIN ADMIN APP
+       MAIN admin APP
   ===================================================== -->
 
   <main class="app">
@@ -1320,7 +1320,7 @@
         <div>
 
           <h1 class="brand-title">
-            Generator Admin
+            Generator admin
           </h1>
 
           <p class="brand-subtitle">
@@ -1714,19 +1714,19 @@
     =================================================== -->
 
     <div class="footer">
-      Generator Fuel Calculator • Admin Control Panel
+      Generator Fuel Calculator • admin Control Panel
     </div>
 
 
 
 
     <!-- TELECOM SITE MANAGEMENT EXTENSION -->
-    <section id="telecomAdminPanel" class="admin-section-card" style="margin:24px auto;max-width:1180px;padding:22px;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:rgba(12,20,42,.78)">
+    <section id="telecomadminPanel" class="admin-section-card" style="margin:24px auto;max-width:1180px;padding:22px;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:rgba(12,20,42,.78)">
       <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
         <div><p style="color:#42dfb1;font-size:11px;letter-spacing:2px;margin:0 0 6px">TELECOM OPERATIONS</p><h2 style="margin:0">Site Management</h2><p style="color:#9eabc5;margin:6px 0 0">Site profiles, equipment inventory and employee correction approvals.</p></div>
         <button type="button" id="telecomRefresh" class="primary">Refresh data</button>
       </div>
-      <div id="telecomAdminMessage" role="status" style="margin:12px 0;color:#9eabc5"></div>
+      <div id="telecomadminMessage" role="status" style="margin:12px 0;color:#9eabc5"></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0">
         <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,.04)"><small>Registered sites</small><h2 id="telecomSiteCount">—</h2></div>
         <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,.04)"><small>Pending field changes</small><h2 id="telecomPendingCount">—</h2></div>
@@ -1777,7 +1777,7 @@
 
 
   <!-- =====================================================
-       ADMIN KEY GATE SCRIPT
+       admin KEY GATE SCRIPT
        ===================================================== -->
 
   <script>
@@ -1809,14 +1809,14 @@
       ) {
 
         console.error(
-          "Admin gate elements not found."
+          "admin gate elements not found."
         );
 
         return;
       }
 
 
-      async function unlockAdmin() {
+      async function unlockadmin() {
 
         const key =
           keyInput.value.trim();
@@ -1825,7 +1825,7 @@
         if (!key) {
 
           gateMessage.textContent =
-            "Please enter the Admin Key.";
+            "Please enter the admin Key.";
 
           gateMessage.className =
             "error";
@@ -1860,7 +1860,7 @@
                 method: "GET",
 
                 headers: {
-                  "X-Admin-Key": key,
+                  "X-admin-Key": key,
                   "Accept": "application/json"
                 },
 
@@ -1903,7 +1903,7 @@
 
             throw new Error(
               data.error ||
-              "Invalid Admin Key."
+              "Invalid admin Key."
             );
 
           }
@@ -1915,15 +1915,15 @@
           );
 
 
-          const hiddenAdminKey =
+          const hiddenadminKey =
             document.getElementById(
               "adminKey"
             );
 
 
-          if (hiddenAdminKey) {
+          if (hiddenadminKey) {
 
-            hiddenAdminKey.value =
+            hiddenadminKey.value =
               key;
 
           }
@@ -2005,7 +2005,7 @@
 
 
           gateMessage.textContent =
-            "Invalid Admin Key.";
+            "Invalid admin Key.";
 
           gateMessage.className =
             "error";
@@ -2015,7 +2015,7 @@
             false;
 
           unlockButton.textContent =
-            "🔓 UNLOCK ADMIN";
+            "🔓 UNLOCK admin";
 
 
           keyInput.select();
@@ -2027,7 +2027,7 @@
 
       unlockButton.addEventListener(
         "click",
-        unlockAdmin
+        unlockadmin
       );
 
 
@@ -2041,7 +2041,7 @@
 
             event.preventDefault();
 
-            unlockAdmin();
+            unlockadmin();
 
           }
 
@@ -2065,7 +2065,7 @@
 
 
   <!-- =====================================================
-       ADMIN JAVASCRIPT
+       admin JAVASCRIPT
        ===================================================== -->
   <script>
 window.addEventListener("error", function (event) {
@@ -2096,7 +2096,7 @@ window.addEventListener("error", function (event) {
   }
 
   box.textContent =
-    "ADMIN JAVASCRIPT ERROR\n\n" +
+    "admin JAVASCRIPT ERROR\n\n" +
     (event.message || "Unknown error") +
     "\n\nFile: " +
     (event.filename || "unknown") +
@@ -2135,16 +2135,16 @@ window.addEventListener("unhandledrejection", function (event) {
   }
 
   box.textContent =
-    "ADMIN JAVASCRIPT PROMISE ERROR\n\n" +
+    "admin JAVASCRIPT PROMISE ERROR\n\n" +
     String(event.reason);
 });
 </script>
-<script src="/Admin.js?v=3"></script>
+<script src="/admin.js?v=3"></script>
 
 
 
 </script>
-<script src="/Admin.js?v=5"></script>
+<script src="/admin.js?v=5"></script>
 <script src="/telecom-admin.js?v=1"></script>
 
 
@@ -2210,7 +2210,7 @@ window.addEventListener("unhandledrejection", function (event) {
           );
 
 
-        const hiddenAdminKey =
+        const hiddenadminKey =
           document.getElementById(
             "adminKey"
           );
@@ -2218,10 +2218,10 @@ window.addEventListener("unhandledrejection", function (event) {
 
         if (
           savedKey &&
-          hiddenAdminKey
+          hiddenadminKey
         ) {
 
-          hiddenAdminKey.value =
+          hiddenadminKey.value =
             savedKey;
 
         }
