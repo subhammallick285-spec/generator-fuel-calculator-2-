@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+
+  <meta charset="utf-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  >
+
+  <meta
+    name="theme-color"
+    content="#07111f"
+  >
+
+  <title>Generator Fuel Calculator</title>
+
+  <link
+    rel="stylesheet"
+    href="/style.css"
+  >
+
+</head>
+
+
+<body>
+
+  <div class="background-orb orb-one"></div>
+  <div class="background-orb orb-two"></div>
+
+
+  <main class="app-shell">
+
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+
+    <header class="topbar">
+
+      <div>
+
+        <p class="eyebrow">
+          GENERATOR CONTROL
+        </p>
+
+        <h1>
+          Fuel
+          <span>Calculator</span>
+        </h1>
+
+        <p class="subtitle">
+          Smart fuel balance calculation with site data.
+        </p>
+
+      </div>
+
+
+      <div class="status-dot">
+
+        <span></span>
+
+        LIVE
+
+      </div>
+
+    </header>
+
+
+
+    <!-- =========================
+         SITE SEARCH
+    ========================== -->
+
+    <section
+      id="siteSearchCard"
+      class="card site-search-card"
+    >
+
+      <div class="section-icon">
+        ⌕
+      </div>
+
+
+      <div class="section-heading">
+
+        <p class="section-kicker">
+          STEP 01
+        </p>
+
+        <h2>
+          Enter Site ID
+        </h2>
+
+        <p>
+          We'll check your saved site data automatically.
+        </p>
+
+      </div>
+
+
+      <label class="field">
+
+        <span>
+          Site ID
+        </span>
+
+        <input
+          id="siteId"
+          type="text"
+          autocomplete="off"
+          placeholder="e.g. PNRA 9016"
+        >
+
+      </label>
+
+
+      <button
+        id="findSite"
+        class="primary"
+        type="button"
+      >
+
+        <span id="findSiteText">
+          Find Site
+        </span>
+
+        <span
+          id="findSpinner"
+          class="spinner hidden"
+        ></span>
+
+      </button>
+
+
+      <button
+        id="incognitoMode"
+        class="secondary"
+        type="button"
+      >
+        🕶️ Incognito / Manual Mode
+      </button>
+
+
+      <p
+        id="siteSearchMessage"
+        class="message"
+      ></p>
+
+    </section>
+
+
+
+    <!-- =========================
+         CURRENT SITE
+    ========================== -->
+
+    <section
+      id="siteInfoCard"
+      class="card site-info-card hidden"
+    >
+
+      <div class="site-found-header">
+
+        <div>
+
+          <p class="section-kicker">
+            SITE FOUND
+          </p>
+
+          <h2 id="displaySiteName">
+            —
+          </h2>
+
+        </div>
+
+
+        <div class="found-badge">
+          ✓ SAVED
+        </div>
+
+      </div>
+
+
+      <div class="site-grid">
+
+        <div class="site-stat full">
+          <span>
+            DATE OF FILLING
+          </span>
+          <strong id="displayDate">
+            —
+          </strong>
+        </div>
+
+        <div class="site-stat">
+
+          <span>
+            MODEL
+          </span>
+
+          <strong id="displayModel">
+            —
+          </strong>
+
+        </div>
+
+
+        <div class="site-stat">
+
+          <span>
+            HMR
+          </span>
+
+          <strong id="displayHmr">
+            —
+          </strong>
+
+        </div>
+
+
+        <div class="site-stat">
+
+          <span>
+            kWh
+          </span>
+
+          <strong id="displayKwh">
+            —
+          </strong>
+
+        </div>
+
+
+        <div class="site-stat">
+
+          <span>
+            LAST BALANCE
+          </span>
+
+          <strong id="displayBalance">
+            —
+          </strong>
+
+        </div>
+
+
+      </div>
+
+
+      <button
+        id="changeSite"
+        class="secondary small-button"
+        type="button"
+      >
+        Change Site
+      </button>
+
+    </section>
+
+
+
+    <!-- =========================
+         CALCULATOR
+    ========================== -->
+
+    <section
+      id="calculatorCard"
+      class="card calculator-card hidden"
+    >
+
+
+      <div class="calculator-heading">
+
+        <div>
+
+          <p class="section-kicker">
+            STEP 02
+          </p>
+
+          <h2>
+            Meter Readings
+          </h2>
+
+          <p id="calculatorDescription">
+            Enter the previous meter readings.
+          </p>
+
+        </div>
+
+
+        <div class="model-pill">
+
+          <span>
+            GENERATOR
+          </span>
+
+          <strong id="activeModel">
+            —
+          </strong>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- MANUAL MODEL -->
+
+      <label
+        class="field full"
+        id="manualModelField"
+      >
+
+        <span>
+          DG Model
+        </span>
+
+        <select id="manualModel">
+
+          <option value="">
+            Select DG Model
+          </option>
+
+          <option value="eicher10">
+            Eicher 10 KVA
+          </option>
+
+          <option value="eicher20">
+            Eicher 20 KVA
+          </option>
+
+          <option value="koel20">
+            KOEL 20 KVA
+          </option>
+
+          <option value="mahindra20">
+            Mahindra 20 KVA
+          </option>
+
+          <option value="mahindra10">
+            Mahindra 10 KVA
+          </option>
+
+        </select>
+
+      </label>
+
+
+
+      <div class="grid">
+
+
+        <!-- A -->
+
+        <label class="field">
+
+          <span>
+            A · Current HMR
+          </span>
+
+          <input
+            id="a"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            placeholder="Current HMR"
+          >
+
+        </label>
+
+
+
+        <!-- B -->
+
+        <label class="field">
+
+          <span>
+            B · Current kWh
+          </span>
+
+          <input
+            id="b"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            placeholder="Current kWh"
+          >
+
+        </label>
+
+
+
+        <!-- C -->
+
+        <label class="field">
+
+          <span>
+            C · Previous HMR
+          </span>
+
+          <input
+            id="c"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            placeholder="Previous HMR"
+          >
+
+        </label>
+
+
+
+        <!-- D -->
+
+        <label class="field">
+
+          <span>
+            D · Previous kWh
+          </span>
+
+          <input
+            id="d"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            placeholder="Previous kWh"
+          >
+
+        </label>
+
+
+
+        <!-- E1 -->
+
+        <label class="field full">
+
+          <span>
+            E1 · Previous balance after filling
+          </span>
+
+          <input
+            id="e1"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            min="0"
+            placeholder="Previous balance after filling"
+          >
+
+        </label>
+           
+        <!-- DATE OF FILLING -->
+
+        <label class="field full">
+          <span>
+            Date of Filling
+          </span>
+          <input
+            id="dateOfFilling"
+            type="date"
+          >
+        </label>
+
+
+
+        <!-- Q1 -->
+
+        <label class="field">
+
+          <span>
+            Q1 · Current Balance
+          </span>
+
+          <input
+            id="q1"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            min="0"
+            placeholder="Current balance"
+          >
+
+        </label>
+
+
+
+        <!-- Q2 -->
+
+        <label class="field">
+
+          <span>
+            Q2 · Fuel Filling
+          </span>
+
+          <input
+            id="q2"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            min="0"
+            placeholder="Fuel filled in litres"
+          >
+
+        </label>
+
+
+
+        <!-- E2 -->
+
+        <div
+          id="currentBalanceAfterFillingBox"
+          class="field full calculated-field hidden"
+        >
+
+          <span>
+            E2 · Current balance after filling
+          </span>
+
+          <strong id="e2">
+            —
+          </strong>
+
+        </div>
+
+
+      </div>
+
+
+
+      <!-- CALCULATE -->
+
+      <button
+        id="calculate"
+        class="primary calculate-button"
+        type="button"
+      >
+        Calculate Fuel Balance
+      </button>
+
+
+
+      <!-- SAVE -->
+
+      <button
+        id="saveForFuture"
+        class="secondary hidden"
+        type="button"
+      >
+        💾 Save Details for Future
+      </button>
+
+
+      <p
+        id="saveMessage"
+        class="message"
+      ></p>
+
+
+
+      <!-- CLEAR -->
+
+      <button
+        id="clear"
+        class="secondary"
+        type="button"
+      >
+        Clear Readings
+      </button>
+
+
+
+      <!-- ERROR -->
+
+      <p
+        id="error"
+        class="error"
+        role="alert"
+      ></p>
+
+
+    </section>
+
+
+
+    <!-- GCU FAULT MODE -->
+    <div style="margin: 20px 0; padding: 15px; border: 1px solid #ffcc00; border-radius: 8px; background: #fffdf5;">
+        <label style="display: flex; align-items: center; font-weight: bold; cursor: pointer; color: #b35900;">
+            <input type="checkbox" id="gcu_faulty_check" style="margin-right: 10px; width: 18px; height: 18px;">
+            GCU is Faulty (Meter readings didn't update)
+        </label>
+        
+        <!-- This box will only show if the checkbox is ticked -->
+        <div id="gcu_fault_box" class="hidden" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #ffcc00;">
+            <label style="font-size: 13px; color: #666; display: block; margin-bottom: 5px;">
+                Enter Current Fuel Balance (Before Filling):
+            </label>
+            <input type="number" id="gcu_current_balance" placeholder="e.g. 50" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+            
+            <button type="button" id="btn_estimate" style="width: 100%; margin-top: 10px; padding: 10px; background: #ff9800; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                Calculate Estimate
+            </button>
+            
+            <div id="estimate_msg" style="margin-top: 8px; font-size: 12px; font-weight: bold;"></div>
+        </div>
+    </div>
+
+
+
+    <!-- =========================
+         RESULT
+    ========================== -->
+
+    <section
+      id="resultCard"
+      class="card result-card hidden"
+    >
+
+
+      <div class="result-label">
+        FINAL BALANCE · T
+      </div>
+
+
+      <div
+        id="result"
+        class="result"
+      >
+        —
+      </div>
+
+
+      <div class="result-unit">
+        Litres
+      </div>
+
+
+
+      <div class="breakdown">
+
+
+        <div>
+
+          <span>
+            Z = A − C
+          </span>
+
+          <strong id="z">
+            —
+          </strong>
+
+        </div>
+
+
+        <div>
+
+          <span>
+            Y = B − D
+          </span>
+
+          <strong id="y">
+            —
+          </strong>
+
+        </div>
+
+
+        <div>
+
+          <span>
+            X = Y ÷ Z
+          </span>
+
+          <strong id="x">
+            —
+          </strong>
+
+        </div>
+
+
+        <div>
+
+          <span>
+            L from chart
+          </span>
+
+          <strong id="l">
+            —
+          </strong>
+
+        </div>
+
+
+        <div>
+
+          <span>
+            S = L × Z
+          </span>
+
+          <strong id="s">
+            —
+          </strong>
+
+        </div>
+
+
+        <div class="final-row">
+
+          <span>
+            T = E1 − S
+          </span>
+
+          <strong id="t">
+            —
+          </strong>
+
+        </div>
+
+
+      </div>
+
+
+      <p
+        id="band"
+        class="chart-note"
+      ></p>
+
+
+    </section>
+
+
+
+
+    <!-- TELECOM SITE PROFILE -->
+    <section id="telecomProfileCard" class="card telecom-profile-card hidden">
+      <div class="section-heading">
+        <p class="section-kicker">SITE INFORMATION</p>
+        <h2 id="telecomProfileName">Site profile</h2>
+        <p id="telecomProfileMeta">Equipment and location information</p>
+      </div>
+      <div id="telecomProfileContent" class="telecom-profile-grid"></div>
+      <div class="telecom-profile-actions">
+        <button id="openCorrectionForm" class="secondary" type="button">Suggest a correction</button>
+        <a id="telecomMapLink" class="secondary telecom-map-link hidden" target="_blank" rel="noopener">Open location in Google Maps</a>
+      </div>
+      <form id="siteCorrectionForm" class="telecom-correction-form hidden">
+        <p class="message">Enter only the fields you want to propose changing. Current approved values are shown in the site profile above.</p>
+        <h3>Suggest site information changes</h3>
+        <p>Only the fields you fill in will be sent to the admin for review. Your name and employee ID are optional.</p>
+        <div class="telecom-form-grid">
+          <label class="field"><span>Your name (optional)</span><input id="correctionEmployeeName" maxlength="120"></label>
+          <label class="field"><span>Employee ID (optional)</span><input id="correctionEmployeeId" maxlength="80"></label>
+          <label class="field"><span>Site name</span><input id="correctionSiteName" maxlength="160"></label>
+          <label class="field"><span>Network type</span><select id="correctionNetwork"><option value="">No change</option><option>4G</option><option>5G</option><option>BOTH</option></select></label>
+          <label class="field"><span>Address</span><textarea id="correctionAddress" rows="2"></textarea></label>
+          <label class="field"><span>Landowner name</span><input id="correctionLandowner"></label>
+          <label class="field"><span>Landowner phone</span><input id="correctionPhone"></label>
+          <label class="field"><span>Latitude</span><input id="correctionLatitude" type="number" step="any"></label>
+          <label class="field"><span>Longitude</span><input id="correctionLongitude" type="number" step="any"></label>
+        </div>
+        <details class="telecom-json-edit"><summary>Equipment details (advanced — JSON)</summary>
+          <label class="field"><span>Battery JSON</span><textarea id="correctionBattery" rows="4" placeholder='{"make":"...","model":"..."}'></textarea></label>
+          <label class="field"><span>Rectifier JSON</span><textarea id="correctionRectifier" rows="4"></textarea></label>
+          <label class="field"><span>SMPS JSON</span><textarea id="correctionSmps" rows="4"></textarea></label>
+          <label class="field"><span>DG JSON</span><textarea id="correctionDg" rows="4"></textarea></label>
+          <label class="field"><span>Solar JSON</span><textarea id="correctionSolar" rows="4"></textarea></label>
+        </details>
+        <label class="field"><span>Note (optional)</span><textarea id="correctionNote" rows="2" maxlength="1000"></textarea></label>
+        <div class="telecom-profile-actions"><button class="primary" type="submit">Submit for admin review</button><button id="cancelCorrection" class="secondary" type="button">Cancel</button></div>
+        <p id="correctionMessage" class="message" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+
+    <footer>
+
+      <span>
+        Generator Fuel Calculator
+      </span>
+
+      <span>
+        •
+      </span>
+
+      <span>
+        D1 Connected
+      </span>
+
+    </footer>
+
+
+  </main>
+
+
+
+  <script src="/app.js"></script>
+  <script src="/telecom-site.js"></script>
+
+</body>
+
+</html>
