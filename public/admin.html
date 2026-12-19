@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+  >
+
+  <meta
+    name="theme-color"
+    content="#050816"
+  >
+
+  <title>Generator Fuel Calculator — Admin</title>
+
+
+  <style>
+
+    /* =====================================================
+       BASE
+    ===================================================== */
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family:
+        Inter,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+      color: #eef4ff;
+
+      background:
+        radial-gradient(
+          circle at 20% 0%,
+          rgba(0, 217, 255, .10),
+          transparent 30%
+        ),
+        radial-gradient(
+          circle at 100% 20%,
+          rgba(110, 70, 255, .10),
+          transparent 30%
+        ),
+        linear-gradient(
+          145deg,
+          #030512,
+          #070b1c 50%,
+          #030511
+        );
+
+      overflow-x: hidden;
+    }
+
+
+    /* =====================================================
+       ADMIN LOCK
+    ===================================================== */
+
+    body.admin-locked {
+      overflow: hidden;
+    }
+
+    body.admin-locked > *:not(#adminGate) {
+      visibility: hidden;
+    }
+
+
+    /* =====================================================
+       ADMIN GATE
+    ===================================================== */
+
+    #adminGate {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 20px;
+
+      background:
+        radial-gradient(
+          circle at 50% 35%,
+          rgba(0, 217, 255, .12),
+          transparent 35%
+        ),
+        linear-gradient(
+          135deg,
+          #030512,
+          #080d25,
+          #050817
+        );
+
+      opacity: 1;
+      visibility: visible;
+
+      transition:
+        opacity .65s ease,
+        visibility .65s ease;
+    }
+
+    #adminGate.unlocking {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+
+    .admin-gate-box {
+      width: 100%;
+      max-width: 390px;
+
+      padding: 34px 24px 28px;
+
+      text-align: center;
+
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 26px;
+
+      background:
+        linear-gradient(
+          145deg,
+          rgba(17,25,55,.92),
+          rgba(5,10,28,.94)
+        );
+
+      box-shadow:
+        0 30px 80px rgba(0,0,0,.55),
+        inset 0 1px 0 rgba(255,255,255,.06);
+
+      animation:
+        gateBoxIn .7s cubic-bezier(.2,.8,.2,1);
+    }
+
+
+    @keyframes gateBoxIn {
+
+      from {
+        opacity: 0;
+        transform:
+          translateY(25px)
+          scale(.96);
+      }
+
+      to {
+        opacity: 1;
+        transform:
+          translateY(0)
+          scale(1);
+      }
+
+    }
+
+
+    .admin-lock {
+      width: 76px;
+      height: 76px;
+
+      margin: 0 auto 18px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 22px;
+
+      font-size: 35px;
+
+      background:
+        rgba(0,217,255,.08);
+
+      border:
+        1px solid rgba(0,217,255,.25);
+
+      box-shadow:
+        0 0 35px rgba(0,217,255,.10);
+
+      transition:
+        transform .45s ease,
+        box-shadow .45s ease;
+    }
+
+    .admin-lock.unlocked {
+      transform: scale(1.12);
+
+      box-shadow:
+        0 0 45px rgba(0,255,180,.25);
+    }
+
+
+    .admin-gate-title {
+      margin: 0;
+
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+
+    .admin-gate-subtitle {
+      margin: 8px 0 23px;
+
+      color: #91a0c0;
+      font-size: 14px;
+    }
+
+
+    #adminGateKey {
+      width: 100%;
+
+      padding: 15px 16px;
+
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+
+      outline: none;
+
+      color: white;
+      background: rgba(255,255,255,.045);
+
+      font-size: 16px;
+
+      transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+    }
+
+    #adminGateKey:focus {
+      border-color: rgba(0,217,255,.55);
+
+      box-shadow:
+        0 0 0 4px rgba(0,217,255,.08);
+    }
+
+
+    #adminGateButton {
+      width: 100%;
+
+      margin-top: 13px;
+
+      padding: 15px;
+
+      border: 0;
+      border-radius: 14px;
+
+      color: white;
+
+      font-size: 14px;
+      font-weight: 800;
+
+      background:
+        linear-gradient(
+          135deg,
+          #087eff,
+          #00c9ff
+        );
+
+      box-shadow:
+        0 10px 28px rgba(0,150,255,.20);
+
+      cursor: pointer;
+
+      transition:
+        transform .2s ease,
+        opacity .2s ease;
+    }
+
+    #adminGateButton:active {
+      transform: scale(.98);
+    }
+
+    #adminGateButton:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
+
+    #adminGateMessage {
+      min-height: 20px;
+      margin-top: 13px;
+
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    #adminGateMessage.error {
+      color: #ff7182;
+    }
+
+    #adminGateMessage.success {
+      color: #55e6ad;
+    }
+
+
+    /* =====================================================
+       APP
+    ===================================================== */
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+
+      margin: 0 auto;
+
+      padding:
+        20px
+        16px
+        60px;
+    }
+
+
+    /* =====================================================
+       HEADER
+    ===================================================== */
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      gap: 15px;
+
+      margin-bottom: 22px;
+    }
+
+
+    .brand {
+      display: flex;
+      align-items: center;
+
+      gap: 12px;
+    }
+
+
+    .brand-icon {
+      width: 45px;
+      height: 45px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 14px;
+
+      background:
+        rgba(0,217,255,.09);
+
+      border:
+        1px solid rgba(0,217,255,.20);
+
+      font-size: 22px;
+    }
+
+
+    .brand-title {
+      margin: 0;
+
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+
+    .brand-subtitle {
+      margin: 3px 0 0;
+
+      color: #71809f;
+
+      font-size: 11px;
+    }
+
+
+    /* =====================================================
+       NOTIFICATION BUTTON
+    ===================================================== */
+
+    .notification-button {
+      position: relative;
+
+      width: 45px;
+      height: 45px;
+
+      flex: 0 0 45px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border:
+        1px solid rgba(255,255,255,.10);
+
+      border-radius: 14px;
+
+      color: white;
+
+      background:
+        rgba(255,255,255,.045);
+
+      font-size: 19px;
+
+      cursor: pointer;
+    }
+
+
+    #requestCount {
+      position: absolute;
+
+      top: -4px;
+      right: -4px;
+
+      min-width: 18px;
+      height: 18px;
+
+      padding: 0 5px;
+
+      display: none;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 99px;
+
+      color: white;
+
+      background: #ff435d;
+
+      font-size: 10px;
+      font-weight: 800;
+
+      border: 2px solid #070b1c;
+    }
+
+
+    /* =====================================================
+       CARDS
+    ===================================================== */
+
+    .card {
+      margin-bottom: 16px;
+
+      padding: 19px;
+
+      border:
+        1px solid rgba(255,255,255,.08);
+
+      border-radius: 21px;
+
+      background:
+        linear-gradient(
+          145deg,
+          rgba(15,23,50,.90),
+          rgba(7,12,29,.88)
+        );
+
+      box-shadow:
+        0 14px 45px rgba(0,0,0,.18);
+    }
+
+
+    .card-title {
+      margin: 0 0 5px;
+
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .card-subtitle {
+      margin: 0 0 17px;
+
+      color: #7886a5;
+
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+
+    /* =====================================================
+       FORM
+    ===================================================== */
+
+    label {
+      display: block;
+
+      margin: 0 0 7px;
+
+      color: #aab6d0;
+
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+
+    input,
+    select {
+
+      width: 100%;
+
+      padding: 13px 14px;
+
+      border:
+        1px solid rgba(255,255,255,.10);
+
+      border-radius: 13px;
+
+      outline: none;
+
+      color: white;
+
+      background:
+        rgba(255,255,255,.045);
+
+      font-size: 15px;
+
+      transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+    }
+
+
+    input:focus,
+    select:focus {
+
+      border-color:
+        rgba(0,217,255,.50);
+
+      box-shadow:
+        0 0 0 4px
+        rgba(0,217,255,.07);
+    }
+
+
+    select option {
+      background: #0a1024;
+      color: white;
+    }
+
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+
+    .button {
+
+      width: 100%;
+
+      min-height: 47px;
+
+      border: 0;
+
+      border-radius: 13px;
+
+      font-size: 13px;
+      font-weight: 800;
+
+      color: white;
+
+      cursor: pointer;
+
+      transition:
+        transform .15s ease,
+        opacity .2s ease;
+    }
+
+
+    .button:active {
+      transform: scale(.985);
+    }
+
+
+    .button:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+
+    .button-primary {
+
+      background:
+        linear-gradient(
+          135deg,
+          #087eff,
+          #00c9ff
+        );
+
+      box-shadow:
+        0 10px 25px
+        rgba(0,145,255,.15);
+    }
+
+
+    .button-secondary {
+
+      background:
+        rgba(255,255,255,.065);
+
+      border:
+        1px solid rgba(255,255,255,.08);
+    }
+
+
+    .button-success {
+
+      background:
+        linear-gradient(
+          135deg,
+          #0eb77b,
+          #28dba0
+        );
+    }
+
+
+    .button-danger {
+
+      background:
+        rgba(255,65,88,.10);
+
+      color: #ff7d8c;
+
+      border:
+        1px solid rgba(255,65,88,.18);
+    }
+
+
+    .button-purple {
+
+      background:
+        linear-gradient(
+          135deg,
+          #694cff,
+          #a56cff
+        );
+    }
+
+
+    .button-row {
+
+      display: grid;
+
+      grid-template-columns:
+        1fr 1fr;
+
+      gap: 10px;
+    }
+
+
+    /* =====================================================
+       MESSAGES
+    ===================================================== */
+
+    .message {
+
+      min-height: 19px;
+
+      margin-top: 10px;
+
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+
+    .message.success {
+      color: #53dfaa;
+    }
+
+    .message.error {
+      color: #ff7182;
+    }
+
+
+    /* =====================================================
+       SITE INFO
+    ===================================================== */
+
+    #siteInfo {
+      display: none;
+    }
+
+    #siteInfo.show {
+      display: block;
+
+      animation:
+        sectionIn .35s ease;
+    }
+
+
+    .site-heading {
+
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+
+      gap: 15px;
+
+      margin-bottom: 17px;
+    }
+
+
+    .site-name {
+
+      margin: 0;
+
+      font-size: 21px;
+      font-weight: 850;
+    }
+
+
+    .site-id-small {
+
+      margin-top: 4px;
+
+      color: #73809c;
+
+      font-size: 11px;
+    }
+
+
+    .site-status {
+
+      padding: 6px 9px;
+
+      border-radius: 99px;
+
+      color: #56dfad;
+
+      background:
+        rgba(40,220,160,.08);
+
+      border:
+        1px solid rgba(40,220,160,.15);
+
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+
+    .site-grid {
+
+      display: grid;
+
+      grid-template-columns:
+        1fr 1fr;
+
+      gap: 9px;
+    }
+
+
+    .site-stat {
+
+      padding: 13px;
+
+      border-radius: 14px;
+
+      background:
+        rgba(255,255,255,.035);
+
+      border:
+        1px solid rgba(255,255,255,.05);
+    }
+
+
+    .site-stat span {
+
+      display: block;
+
+      margin-bottom: 5px;
+
+      color: #6e7b98;
+
+      font-size: 10px;
+    }
+
+
+    .site-stat strong {
+
+      font-size: 14px;
+
+      color: #edf4ff;
+    }
+
+
+    /* =====================================================
+       SECTIONS
+    ===================================================== */
+
+    .collapsible-section {
+
+      display: none;
+
+      margin-top: 15px;
+    }
+
+
+    .collapsible-section.show {
+
+      display: block;
+
+      animation:
+        sectionIn .35s ease;
+    }
+
+
+    @keyframes sectionIn {
+
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+    }
+
+
+    .manual-section {
+
+      display: none;
+
+      margin-top: 13px;
+    }
+
+
+    .manual-section.show {
+
+      display: block;
+
+      animation:
+        sectionIn .35s ease;
+    }
+
+
+    /* =====================================================
+       IMAGE PREVIEW
+    ===================================================== */
+
+    #preview {
+      display: none;
+
+      margin-top: 13px;
+
+      padding: 11px;
+
+      border:
+        1px solid rgba(255,255,255,.08);
+
+      border-radius: 15px;
+
+      background:
+        rgba(255,255,255,.03);
+    }
+
+
+    #preview.show {
+      display: block;
+    }
+
+
+    #previewImage {
+
+      display: block;
+
+      width: 100%;
+      max-height: 280px;
+
+      object-fit: contain;
+
+      border-radius: 10px;
+
+      background: #02040b;
+    }
+
+
+    #fileName {
+
+      display: block;
+
+      margin-top: 8px;
+
+      color: #7e8ca8;
+
+      font-size: 11px;
+
+      word-break: break-all;
+    }
+
+
+    /* =====================================================
+       EXTRACTION
+    ===================================================== */
+
+    #extractionSection {
+      display: none;
+
+      margin-top: 15px;
+    }
+
+
+    #extractionSection.show {
+
+      display: block;
+
+      animation:
+        sectionIn .35s ease;
+    }
+
+
+    .extraction-title {
+
+      margin: 0 0 14px;
+
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+
+    /* =====================================================
+       REQUESTS
+    ===================================================== */
+
+    .request-header {
+
+      display: flex;
+
+      align-items: center;
+      justify-content: space-between;
+
+      gap: 10px;
+
+      margin-bottom: 15px;
+    }
+
+
+    .request-header-left {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 8px;
+    }
+
+
+    .request-header-left h2 {
+
+      margin: 0;
+
+      font-size: 17px;
+    }
+
+
+    .request-header-count {
+
+      display: none;
+
+      padding: 3px 7px;
+
+      border-radius: 99px;
+
+      color: white;
+
+      background: #ff435d;
+
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+
+    .refresh-button {
+
+      padding: 9px 11px;
+
+      border:
+        1px solid rgba(255,255,255,.08);
+
+      border-radius: 10px;
+
+      color: #b6c2da;
+
+      background:
+        rgba(255,255,255,.04);
+
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+
+    .request-card {
+
+      margin-top: 11px;
+
+      padding: 15px;
+
+      border:
+        1px solid rgba(255,255,255,.08);
+
+      border-radius: 16px;
+
+      background:
+        rgba(255,255,255,.025);
+    }
+
+
+    .request-top {
+
+      display: flex;
+
+      align-items: flex-start;
+      justify-content: space-between;
+
+      gap: 10px;
+
+      margin-bottom: 13px;
+    }
+
+
+    .request-site strong {
+
+      display: block;
+
+      font-size: 14px;
+    }
+
+
+    .request-site span {
+
+      display: block;
+
+      margin-top: 3px;
+
+      color: #6f7d9a;
+
+      font-size: 10px;
+    }
+
+
+    .pending-badge {
+
+      padding: 5px 8px;
+
+      border-radius: 99px;
+
+      color: #ffc85c;
+
+      background:
+        rgba(255,190,50,.08);
+
+      border:
+        1px solid rgba(255,190,50,.15);
+
+      font-size: 8px;
+      font-weight: 800;
+    }
+
+
+    .request-details {
+
+      display: grid;
+
+      grid-template-columns:
+        1fr 1fr;
+
+      gap: 8px;
+    }
+
+
+    .request-value {
+
+      padding: 10px;
+
+      border-radius: 11px;
+
+      background:
+        rgba(255,255,255,.03);
+    }
+
+
+    .request-label {
+
+      display: block;
+
+      margin-bottom: 4px;
+
+      color: #687692;
+
+      font-size: 9px;
+    }
+
+
+    .request-value strong {
+
+      font-size: 12px;
+    }
+
+
+    .request-time {
+
+      margin-top: 11px;
+
+      color: #687692;
+
+      font-size: 9px;
+    }
+
+
+    .request-actions {
+
+      display: grid;
+
+      grid-template-columns:
+        1fr 1fr;
+
+      gap: 8px;
+
+      margin-top: 13px;
+    }
+
+
+    .approve-button,
+    .reject-button {
+
+      min-height: 40px;
+
+      border: 0;
+
+      border-radius: 10px;
+
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+
+    .approve-button {
+
+      color: #5ce0ad;
+
+      background:
+        rgba(40,220,160,.08);
+
+      border:
+        1px solid rgba(40,220,160,.13);
+    }
+
+
+    .reject-button {
+
+      color: #ff7888;
+
+      background:
+        rgba(255,65,88,.07);
+
+      border:
+        1px solid rgba(255,65,88,.12);
+    }
+
+
+    .request-empty {
+
+      padding: 30px 15px;
+
+      text-align: center;
+
+      border:
+        1px dashed rgba(255,255,255,.08);
+
+      border-radius: 16px;
+    }
+
+
+    .request-empty strong {
+
+      display: block;
+
+      margin-top: 9px;
+
+      font-size: 13px;
+    }
+
+
+    .request-empty span {
+
+      display: block;
+
+      margin-top: 5px;
+
+      color: #687692;
+
+      font-size: 10px;
+
+      line-height: 1.5;
+    }
+
+
+    /* =====================================================
+       FOOTER
+    ===================================================== */
+
+    .footer {
+
+      padding: 10px 0 0;
+
+      text-align: center;
+
+      color: #4d5a74;
+
+      font-size: 10px;
+    }
+
+
+    /* =====================================================
+       MOBILE
+    ===================================================== */
+
+    @media (max-width: 430px) {
+
+      .app {
+        padding-left: 13px;
+        padding-right: 13px;
+      }
+
+      .card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .site-grid,
+      .request-details {
+        gap: 7px;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body class="admin-locked">
+
+
+  <!-- =====================================================
+       ADMIN KEY GATE
+  ===================================================== -->
+
+  <div id="adminGate">
+
+    <div class="admin-gate-box">
+
+      <div id="adminLock" class="admin-lock">
+        🔒
+      </div>
+
+      <h2 class="admin-gate-title">
+        Admin Access
+      </h2>
+
+      <p class="admin-gate-subtitle">
+        Enter your admin key to continue
+      </p>
+
+      <input
+        type="password"
+        id="adminGateKey"
+        placeholder="Admin Key"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+      >
+
+      <button
+        type="button"
+        id="adminGateButton"
+      >
+        🔓 UNLOCK ADMIN
+      </button>
+
+      <div id="adminGateMessage"></div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =====================================================
+       MAIN ADMIN APP
+  ===================================================== -->
+
+  <main class="app">
+
+
+    <!-- ===================================================
+         HEADER
+    =================================================== -->
+
+    <header class="admin-header">
+
+      <div class="brand">
+
+        <div class="brand-icon">
+          ⚡
+        </div>
+
+        <div>
+
+          <h1 class="brand-title">
+            Generator Admin
+          </h1>
+
+          <p class="brand-subtitle">
+            Fuel Calculator Control Panel
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="notification-button"
+        id="notificationButton"
+        aria-label="Notifications"
+      >
+
+        🔔
+
+        <span id="requestCount">
+          0
+        </span>
+
+      </button>
+
+    </header>
+
+    <!-- ===================================================
+         SITE SEARCH
+    =================================================== -->
+
+    <section class="card" id="siteSearchCard">
+
+      <h2 class="card-title">
+        Find Site
+      </h2>
+
+      <p class="card-subtitle">
+        Search a saved Site ID to view or manage its latest data.
+      </p>
+
+
+      <div class="form-group">
+
+        <label for="siteId">
+          Site ID
+        </label>
+
+        <input
+          type="text"
+          id="siteId"
+          placeholder="Enter Site ID"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+        >
+
+      </div>
+
+
+      <!-- Hidden compatibility field used by admin.js -->
+
+      <input
+        type="password"
+        id="adminKey"
+        style="display:none"
+        autocomplete="off"
+      >
+
+
+      <button
+        type="button"
+        class="button button-primary"
+        id="loadSite"
+      >
+        🔄 LOAD EXISTING SITE
+      </button>
+
+
+      <div
+        id="authMessage"
+        class="message"
+      ></div>
+
+    </section>
+<!-- ===================================================
+     SITE INFORMATION
+=================================================== -->
+
+<section
+  class="card"
+  id="siteInfo"
+  style="display:none;"
+>
+
+  <div class="site-heading">
+
+    <div>
+
+      <h2
+        class="site-name"
+        id="siteName"
+      >
+        —
+      </h2>
+
+      <div
+        class="site-id-small"
+        id="siteIdDisplay"
+      >
+        Saved Site
+      </div>
+
+    </div>
+
+    <span class="site-status">
+      SAVED
+    </span>
+
+  </div>
+
+
+  <div class="site-grid">
+
+    <div class="site-stat">
+
+      <span>
+        DG Model
+      </span>
+
+      <strong id="siteModel">
+        —
+      </strong>
+
+    </div>
+
+
+    <div class="site-stat">
+
+      <span>
+        Current HMR
+      </span>
+
+      <strong id="siteHmr">
+        —
+      </strong>
+
+    </div>
+
+
+    <div class="site-stat">
+
+      <span>
+        Current kWh
+      </span>
+
+      <strong id="siteKwh">
+        —
+      </strong>
+
+    </div>
+
+
+    <div class="site-stat">
+
+      <span>
+        Balance
+      </span>
+
+      <strong id="siteBalance">
+        —
+      </strong>
+
+    </div>
+
+  </div>
+
+
+  <button
+    type="button"
+    class="button button-secondary"
+    id="editSiteButton"
+  >
+    ✏️ EDIT SITE
+  </button>
+
+</section>
+
+<!-- ===================================================
+     EDIT SITE
+=================================================== -->
+
+<section
+  class="card"
+  id="editSiteSection"
+  style="display:none;"
+>
+
+  <h2 class="card-title">
+    Edit Site
+  </h2>
+
+  <p class="card-subtitle">
+    Update the saved information for this site.
+  </p>
+
+  <div class="form-group">
+
+    <label for="editSiteId">
+      Site ID
+    </label>
+
+    <input
+      type="text"
+      id="editSiteId"
+      autocomplete="off"
+      autocapitalize="characters"
+      spellcheck="false"
+      placeholder="Site ID"
+    >
+
+  </div>
+
+    <div class="form-group">
+
+    <label for="editFillingDate">
+      Date of Filling
+    </label>
+
+    <input
+      type="date"
+      id="editFillingDate"
+      autocomplete="off"
+    >
+
+    </div>
+
+  <div class="form-group">
+
+    <label for="editModel">
+      Generator Model
+    </label>
+
+    <select id="editModel">
+
+      <option value="">
+        Select Generator Model
+      </option>
+
+      <option value="eicher10">
+        Eicher 10 KVA
+      </option>
+
+      <option value="mahindra10">
+        Mahindra 10 KVA
+      </option>
+
+      <option value="eicher20">
+        Eicher 20 KVA
+      </option>
+
+      <option value="mahindra20">
+        Mahindra 20 KVA
+      </option>
+
+      <option value="koel20">
+        KOEL 20 KVA
+      </option>
+
+    </select>
+
+  </div>
+
+  <div class="form-group">
+
+    <label for="editHmr">
+      Current HMR
+    </label>
+
+    <input
+      type="number"
+      id="editHmr"
+      step="any"
+      inputmode="decimal"
+      placeholder="Enter Current HMR"
+    >
+
+  </div>
+
+  <div class="form-group">
+
+    <label for="editKwh">
+      Current kWh
+    </label>
+
+    <input
+      type="number"
+      id="editKwh"
+      step="any"
+      inputmode="decimal"
+      placeholder="Enter Current kWh"
+    >
+
+  </div>
+
+  <div class="form-group">
+
+    <label for="editBalance">
+      Current Balance
+    </label>
+
+    <input
+      type="number"
+      id="editBalance"
+      step="any"
+      inputmode="decimal"
+      placeholder="Enter Current Balance"
+    >
+
+  </div>
+
+  <button
+    type="button"
+    class="button button-primary"
+    id="saveSiteEdit"
+  >
+    💾 SAVE SITE CHANGES
+  </button>
+
+  <div
+    id="editSiteMessage"
+    class="message"
+  ></div>
+
+</section>
+
+
+    <!-- ===================================================
+         SAVE REQUESTS
+    =================================================== -->
+
+    <section
+      class="card"
+      id="notificationsSection"
+    >
+
+      <div class="request-header">
+
+        <div class="request-header-left">
+
+          <h2>
+            Save Requests
+          </h2>
+
+          <span
+            id="saveRequestCount"
+            class="request-header-count"
+          >
+            0
+          </span>
+
+        </div>
+
+
+        <button
+          type="button"
+          class="refresh-button"
+          id="refreshRequests"
+        >
+          🔄 REFRESH
+        </button>
+
+      </div>
+
+
+      <div
+        id="requestMessage"
+        class="message"
+      ></div>
+
+
+      <div id="saveRequestsList"></div>
+
+    </section>
+
+
+
+    <!-- ===================================================
+         FOOTER
+    =================================================== -->
+
+    <div class="footer">
+      Generator Fuel Calculator • Admin Control Panel
+    </div>
+
+
+
+
+    <!-- TELECOM SITE MANAGEMENT EXTENSION -->
+    <section id="telecomAdminPanel" class="admin-section-card" style="margin:24px auto;max-width:1180px;padding:22px;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:rgba(12,20,42,.78)">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+        <div><p style="color:#42dfb1;font-size:11px;letter-spacing:2px;margin:0 0 6px">TELECOM OPERATIONS</p><h2 style="margin:0">Site Management</h2><p style="color:#9eabc5;margin:6px 0 0">Site profiles, equipment inventory and employee correction approvals.</p></div>
+        <button type="button" id="telecomRefresh" class="primary">Refresh data</button>
+      </div>
+      <div id="telecomAdminMessage" role="status" style="margin:12px 0;color:#9eabc5"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0">
+        <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,.04)"><small>Registered sites</small><h2 id="telecomSiteCount">—</h2></div>
+        <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,.04)"><small>Pending field changes</small><h2 id="telecomPendingCount">—</h2></div>
+        <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,.04)"><small>4G / 5G / BOTH</small><h2 id="telecomNetworkCount">—</h2></div>
+        <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,.04)"><small>DG / Solar sites</small><h2 id="telecomEquipmentCount">—</h2></div>
+        <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,.04)"><small>Solar installed capacity</small><h2 id="telecomSolarCapacity">—</h2></div>
+      </div>
+      <details open style="margin:18px 0;padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:14px">
+        <summary style="cursor:pointer;font-weight:700">Create / update a site profile</summary>
+        <form id="telecomSiteForm" style="margin-top:16px">
+          <div class="telecom-admin-grid">
+            <label>Site ID<input id="taSiteId" required maxlength="80" placeholder="e.g. PNRA 9016"></label>
+            <label>Site name<input id="taSiteName" required maxlength="160"></label>
+            <label>Network type<select id="taNetwork" required><option value="4G">4G</option><option value="5G">5G</option><option value="BOTH">BOTH</option></select></label>
+            <label>Address<input id="taAddress"></label><label>Latitude<input id="taLatitude" type="number" step="any"></label><label>Longitude<input id="taLongitude" type="number" step="any"></label>
+            <label>Landowner name<input id="taLandowner"></label><label>Landowner phone<input id="taPhone"></label>
+          </div>
+          <p style="color:#9eabc5;font-size:13px">Enter equipment in the fields below. Leave optional sections empty when equipment is not installed. Totals are calculated automatically.</p>
+          <fieldset class="ta-equipment"><legend>Battery bank</legend><div class="telecom-admin-grid">
+            <label>Make<input data-eq="battery.make"></label><label>Model / type<input data-eq="battery.model"></label><label>Battery voltage (V)<input data-eq="battery.voltage" type="number" min="0" step="any"></label><label>Capacity per battery (Ah)<input data-eq="battery.capacity_ah" type="number" min="0" step="any"></label><label>Quantity<input data-eq="battery.quantity" type="number" min="0" step="1"></label><label>Site load (kW)<input data-eq="battery.site_load" type="number" min="0" step="any"></label><label>Usable discharge (%)<input data-eq="battery.usable_discharge_percent" type="number" min="0" max="100" step="any"></label><label>Efficiency (%)<input data-eq="battery.efficiency_percent" type="number" min="0" max="100" step="any"></label>
+          </div><p class="ta-meta" id="batteryTotal">Total battery capacity: — · Backup estimate appears only when all required values are entered.</p></fieldset>
+          <fieldset class="ta-equipment"><legend>Rectifier</legend><div class="telecom-admin-grid"><label>Make<input data-eq="rectifier.make"></label><label>Model<input data-eq="rectifier.model"></label><label>Module capacity (kW)<input data-eq="rectifier.capacity_kw" type="number" min="0" step="any"></label><label>Quantity<input data-eq="rectifier.quantity" type="number" min="0" step="1"></label></div><p class="ta-meta" id="rectifierTotal">Total rectifier capacity: —</p></fieldset>
+          <fieldset class="ta-equipment"><legend>SMPS</legend><div class="telecom-admin-grid"><label>Make (must match rectifier)<input data-eq="smps.make"></label><label>Model<input data-eq="smps.model"></label><label>Capacity (kW)<input data-eq="smps.capacity_kw" type="number" min="0" step="any"></label></div></fieldset>
+          <fieldset class="ta-equipment"><legend>DG set (optional)</legend><div class="telecom-admin-grid"><label>Make<input data-eq="dg.make"></label><label>Capacity (kVA)<input data-eq="dg.kva" type="number" min="0" step="any"></label><label>GCU make<input data-eq="dg.gcu_make"></label></div></fieldset>
+          <fieldset class="ta-equipment"><legend>Solar (optional)</legend><div class="telecom-admin-grid"><label>MPPT type<input data-eq="solar.mppt_type"></label><label>MPPT make<input data-eq="solar.mppt_make"></label><label>MPPT model<input data-eq="solar.mppt_model"></label><label>MPPT capacity (kW)<input data-eq="solar.mppt_capacity_kw" type="number" min="0" step="any"></label><label>MPPT quantity<input data-eq="solar.mppt_quantity" type="number" min="0" step="1"></label><label>Panel wattage (W)<input data-eq="solar.panel_wattage" type="number" min="0" step="any"></label><label>Panel count<input data-eq="solar.panel_count" type="number" min="0" step="1"></label></div><p class="ta-meta" id="solarTotal">Total MPPT / panel capacity: —</p></fieldset>
+          <button type="submit" class="primary" style="margin-top:14px">Save site profile</button>
+          <button type="button" id="telecomClearForm" class="secondary">Clear form</button>
+        </form>
+      </details>
+      <section style="margin-top:20px"><div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><h3>Site directory & bulk tools</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" id="telecomTemplateCsv">Download CSV template</button><button type="button" class="secondary" id="telecomExportCsv">Export inventory CSV</button><button type="button" class="secondary" id="telecomPrintInventory">Print / Save inventory PDF</button></div></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:10px"><label for="telecomImportFile">Import sites from CSV</label><input id="telecomImportFile" type="file" accept=".csv,text/csv" style="max-width:280px"><button type="button" class="primary" id="telecomImportCsv">Import CSV</button><small class="ta-meta">Use the template. Existing Site IDs will be updated; new IDs will be created.</small></div>
+        <div id="telecomImportProgress" class="ta-meta" role="status"></div><input id="telecomSiteSearch" placeholder="Search by Site ID or Site Name" style="width:100%;max-width:420px;padding:12px;border-radius:9px;margin:6px 0 14px"><div id="telecomSiteList"></div></section>
+      <section style="margin-top:24px"><h3>Employee correction requests</h3><div id="telecomRequestList"></div></section>
+      <section style="margin-top:24px"><h3>Change history</h3><div id="telecomHistoryList"></div></section>
+    </section>
+    <style>
+      .telecom-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+      .telecom-admin-grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#b8c5dd}
+      .telecom-admin-grid input,.telecom-admin-grid select,.telecom-admin-grid textarea,#telecomSiteSearch{width:100%;padding:10px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:#0b1430;color:#eef4ff;font:inherit}
+      .ta-equipment{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;margin:12px 0}.ta-equipment legend{font-weight:700;padding:0 8px;color:#42dfb1}.ta-card{padding:14px;margin:10px 0;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.035)}
+      .ta-card h4{margin:0 0 8px}.ta-meta{color:#9eabc5;font-size:12px}.ta-field{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
+      .ta-field pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;color:#cbd7ec;font-size:12px;margin:4px 0;flex:1 1 250px}
+      .ta-action{padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#142344;color:white;cursor:pointer}.ta-approve{background:#075d4b}.ta-reject{background:#702d3a}
+    </style>
+
+  </main>
+
+
+
+  <!-- =====================================================
+       ADMIN KEY GATE SCRIPT
+       ===================================================== -->
+
+  <script>
+
+    (function () {
+
+      const gate =
+        document.getElementById("adminGate");
+
+      const keyInput =
+        document.getElementById("adminGateKey");
+
+      const unlockButton =
+        document.getElementById("adminGateButton");
+
+      const gateMessage =
+        document.getElementById("adminGateMessage");
+
+      const lock =
+        document.getElementById("adminLock");
+
+
+      if (
+        !gate ||
+        !keyInput ||
+        !unlockButton ||
+        !gateMessage ||
+        !lock
+      ) {
+
+        console.error(
+          "Admin gate elements not found."
+        );
+
+        return;
+      }
+
+
+      async function unlockAdmin() {
+
+        const key =
+          keyInput.value.trim();
+
+
+        if (!key) {
+
+          gateMessage.textContent =
+            "Please enter the Admin Key.";
+
+          gateMessage.className =
+            "error";
+
+          keyInput.focus();
+
+          return;
+
+        }
+
+
+        unlockButton.disabled =
+          true;
+
+        unlockButton.textContent =
+          "VERIFYING...";
+
+
+        gateMessage.textContent =
+          "";
+
+        gateMessage.className =
+          "";
+
+
+        try {
+
+          const response =
+            await fetch(
+              "/api/admin/save-requests",
+              {
+                method: "GET",
+
+                headers: {
+                  "X-Admin-Key": key,
+                  "Accept": "application/json"
+                },
+
+                cache: "no-store"
+              }
+            );
+
+
+          const responseText =
+            await response.text();
+
+
+          let data = {};
+
+
+          if (
+            responseText.trim()
+          ) {
+
+            try {
+
+              data =
+                JSON.parse(responseText);
+
+            } catch {
+
+              throw new Error(
+                "Server returned invalid response."
+              );
+
+            }
+
+          }
+
+
+          if (
+            !response.ok ||
+            !data.success
+          ) {
+
+            throw new Error(
+              data.error ||
+              "Invalid Admin Key."
+            );
+
+          }
+
+
+          sessionStorage.setItem(
+            "adminKey",
+            key
+          );
+
+
+          const hiddenAdminKey =
+            document.getElementById(
+              "adminKey"
+            );
+
+
+          if (hiddenAdminKey) {
+
+            hiddenAdminKey.value =
+              key;
+
+          }
+
+
+          gateMessage.textContent =
+            "Access granted.";
+
+          gateMessage.className =
+            "success";
+
+
+          lock.textContent =
+            "🔓";
+
+          lock.classList.add(
+            "unlocked"
+          );
+
+
+          unlockButton.textContent =
+            "ACCESS GRANTED";
+
+
+          setTimeout(
+            function () {
+
+              document.body
+                .classList
+                .remove("admin-locked");
+
+              gate
+                .classList
+                .add("unlocking");
+
+
+              document
+                .querySelectorAll(
+                  "body > *"
+                )
+                .forEach(
+                  function (element) {
+
+                    if (
+                      element.id !==
+                      "adminGate"
+                    ) {
+
+                      element.style.visibility =
+                        "visible";
+
+                    }
+
+                  }
+                );
+
+            },
+            450
+          );
+
+
+                    setTimeout(
+            function () {
+
+              gate.remove();
+
+              document.dispatchEvent(
+                new Event("admin:unlocked")
+              );
+
+            },
+            1100
+          );
+
+
+        } catch (error) {
+
+          console.error(error);
+
+
+          gateMessage.textContent =
+            "Invalid Admin Key.";
+
+          gateMessage.className =
+            "error";
+
+
+          unlockButton.disabled =
+            false;
+
+          unlockButton.textContent =
+            "🔓 UNLOCK ADMIN";
+
+
+          keyInput.select();
+
+        }
+
+      }
+
+
+      unlockButton.addEventListener(
+        "click",
+        unlockAdmin
+      );
+
+
+      keyInput.addEventListener(
+        "keydown",
+        function (event) {
+
+          if (
+            event.key === "Enter"
+          ) {
+
+            event.preventDefault();
+
+            unlockAdmin();
+
+          }
+
+        }
+      );
+
+
+      setTimeout(
+        function () {
+
+          keyInput.focus();
+
+        },
+        250
+      );
+
+    })();
+
+  </script>
+
+
+
+  <!-- =====================================================
+       ADMIN JAVASCRIPT
+       ===================================================== -->
+  <script>
+window.addEventListener("error", function (event) {
+
+  let box = document.getElementById("adminJsError");
+
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "adminJsError";
+
+    box.style.cssText = `
+      position:fixed;
+      left:10px;
+      right:10px;
+      bottom:10px;
+      z-index:999999;
+      background:#b00020;
+      color:white;
+      padding:16px;
+      border-radius:12px;
+      font-family:monospace;
+      font-size:13px;
+      white-space:pre-wrap;
+      box-shadow:0 4px 20px rgba(0,0,0,.4);
+    `;
+
+    document.body.appendChild(box);
+  }
+
+  box.textContent =
+    "ADMIN JAVASCRIPT ERROR\n\n" +
+    (event.message || "Unknown error") +
+    "\n\nFile: " +
+    (event.filename || "unknown") +
+    "\nLine: " +
+    (event.lineno || "?") +
+    "\nColumn: " +
+    (event.colno || "?");
+});
+
+
+window.addEventListener("unhandledrejection", function (event) {
+
+  let box = document.getElementById("adminJsError");
+
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "adminJsError";
+
+    box.style.cssText = `
+      position:fixed;
+      left:10px;
+      right:10px;
+      bottom:10px;
+      z-index:999999;
+      background:#b00020;
+      color:white;
+      padding:16px;
+      border-radius:12px;
+      font-family:monospace;
+      font-size:13px;
+      white-space:pre-wrap;
+      box-shadow:0 4px 20px rgba(0,0,0,.4);
+    `;
+
+    document.body.appendChild(box);
+  }
+
+  box.textContent =
+    "ADMIN JAVASCRIPT PROMISE ERROR\n\n" +
+    String(event.reason);
+});
+</script>
+<script src="/Admin.js?v=3"></script>
+
+
+
+</script>
+<script src="/Admin.js?v=5"></script>
+
+
+
+  <!-- =====================================================
+       NOTIFICATION BUTTON
+       ===================================================== -->
+
+  <script>
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      function () {
+
+        const notificationButton =
+          document.getElementById(
+            "notificationButton"
+          );
+
+        const notificationsSection =
+          document.getElementById(
+            "notificationsSection"
+          );
+
+
+        if (
+          notificationButton &&
+          notificationsSection
+        ) {
+
+          notificationButton.addEventListener(
+            "click",
+            function () {
+
+              notificationsSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+              });
+
+            }
+          );
+
+        }
+
+
+        const extractLoading =
+          document.getElementById(
+            "extractLoading"
+          );
+
+
+        if (extractLoading) {
+
+          extractLoading.style.display =
+            "none";
+
+        }
+
+
+        const savedKey =
+          sessionStorage.getItem(
+            "adminKey"
+          );
+
+
+        const hiddenAdminKey =
+          document.getElementById(
+            "adminKey"
+          );
+
+
+        if (
+          savedKey &&
+          hiddenAdminKey
+        ) {
+
+          hiddenAdminKey.value =
+            savedKey;
+
+        }
+
+      }
+    );
+
+  </script>
+
+
+
+<script src="/telecom-admin.js?v=1"></script>
+
+</body>
+  </html>
