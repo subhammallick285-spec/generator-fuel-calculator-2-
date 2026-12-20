@@ -2,7 +2,6 @@
 -- Migration 0001: additive schema only. Existing fuel tables are not modified.
 -- Apply to the existing Cloudflare D1 database after taking a backup.
 
-PRAGMA foreign_keys = ON;
 
 -- Site master/profile. Kept separate from the legacy `sites` fuel-calculator
 -- table because that table has legacy NOT NULL fields (model, etc.).
